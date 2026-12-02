@@ -147,7 +147,7 @@ Turno nocturno (Noche 21:00 → 07:00): fin < inicio ⇒ cruza medianoche (10 h)
 | `hora`, `hora2` | `"08:00"` / `"14:00"` en todas las filas, incluso sin turno → valores por defecto, probablemente hora de la notificación de la nota. **No son horas trabajadas** | Probable |
 | `notificacion`, `notificacionDiaAntes`, `notificacion2`, `notificacion2DiaAntes`, `sonido`, `sonido2` | Recordatorios de la nota | Probable |
 | `alarma1`, `alarma2`, `alarma1T2`, `alarma2T2` | Alarmas por día de turno 1 / turno 2 | Probable |
-| `foto` | BLOB: JPEG normal (empieza por FF D8 FF, con EXIF), verificado con un archivo real con 2 fotos (1,3 y 1,9 MB). Una foto por día; el día puede no tener nota | **Lectura verificada** (importar); exportar fotos sin verificar |
+| `foto` | BLOB: JPEG normal (empieza por FF D8 FF, con EXIF), verificado con un archivo real con 2 fotos (1,3 y 1,9 MB). Una foto por día; el día puede no tener nota | **Verificado en ambos sentidos**: lectura con archivo real y exportación (PRUEBA 4, 3 dic 2026): Shifter PRO importó las fotos del 10 y 11 de marzo de 2027 correctamente |
 | `instruccionesDibujo` | Dibujo a mano sobre el día (vacío) | **Formato desconocido** |
 | `icono` | Índice de un icono interno de Shifter (0 = ninguno) | **Tabla de iconos desconocida** |
 | `horasExtraT1`, `horasExtraT2`, `salidaAnticipadaT1`, `salidaAnticipadaT2`, `ingresoExtra` | Ajustes por día | Unidad por confirmar (¿minutos?) |
