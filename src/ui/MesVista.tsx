@@ -24,6 +24,15 @@ interface Props {
   onFinPintar?: () => void
 }
 
+/** Cámara pequeña que marca los días con foto. */
+function IconoCamara() {
+  return (
+    <svg className="icono-camara" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />
+    </svg>
+  )
+}
+
 export function MesVista({ y, m, dias, turnoPorId, festivos, seleccion, ajustes, onDia, onMover, pintando, onPintar, onFinPintar }: Props) {
   const deslizar = useDeslizar(() => onMover(1), () => onMover(-1))
   const visitados = useRef<Set<string>>(new Set())
@@ -69,10 +78,17 @@ export function MesVista({ y, m, dias, turnoPorId, festivos, seleccion, ajustes,
     // Cada línea de cada nota se ve por separado dentro de la celda (como en Shifter)
     const lineas = (dia?.notas ?? []).flatMap((nota) => {
       const ls = nota.texto.split('\n').map((l) => l.trim()).filter(Boolean)
-      if (ls.length === 0) return [`${nota.icono ?? '📷'}`]
+      if (ls.length === 0) return nota.icono ? [nota.icono] : nota.fotos.length > 0 ? [] : ['📝'] // nota solo con foto: no lleva texto, se marca con la cámara junto al número
       return ls.map((l, j) => (j === 0 && nota.icono ? `${nota.icono} ${l}` : l))
     })
     const hayNotas = (dia?.notas.length ?? 0) > 0
+    const hayFoto = (dia?.notas ?? []).some((n) => n.fotos.length > 0)
+    const numero = (
+      <span className="num-fila">
+        <span className="num">{c.d}</span>
+        {hayFoto && <IconoCamara />}
+      </span>
+    )
     hijos.push(
       <button
         key={c.iso}
@@ -81,12 +97,12 @@ export function MesVista({ y, m, dias, turnoPorId, festivos, seleccion, ajustes,
         style={ts.length === 2 ? undefined : estiloDia(dia, turnoPorId)}
         onClick={() => onDia(c.iso)}
         aria-pressed={elegidos.has(c.iso)}
-        aria-label={`${c.d} del ${c.m} de ${c.y}${ts.length ? ': ' + ts.map((t) => t.nombre).join(' y ') : ''}${dia?.notas.length ? `, ${dia.notas.length} ${dia.notas.length === 1 ? 'nota' : 'notas'}` : ''}${fest ? `, festivo: ${fest.map((f) => f.nombre).join(', ')}` : ''}`}
+        aria-label={`${c.d} del ${c.m} de ${c.y}${hayFoto ? ', con foto' : ''}${ts.length ? ': ' + ts.map((t) => t.nombre).join(' y ') : ''}${dia?.notas.length ? `, ${dia.notas.length} ${dia.notas.length === 1 ? 'nota' : 'notas'}` : ''}${fest ? `, festivo: ${fest.map((f) => f.nombre).join(', ')}` : ''}`}
       >
         {ts.length === 2 ? (
           <>
             <span className="banda" style={{ background: ts[0].fondo, color: textoLegible(ts[0]) }}>
-              <span className="num">{c.d}</span>
+              {numero}
               <span className="abrev">{ts[0].abreviatura}</span>
             </span>
             <span className="banda" style={{ background: ts[1].fondo, color: textoLegible(ts[1]) }}>
@@ -95,7 +111,7 @@ export function MesVista({ y, m, dias, turnoPorId, festivos, seleccion, ajustes,
           </>
         ) : (
           <>
-            <span className="num">{c.d}</span>
+            {numero}
             {ts.length === 1 && <span className="abrev">{ts[0].abreviatura}</span>}
           </>
         )}

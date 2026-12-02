@@ -21,25 +21,27 @@ export function HojaCalendarios({ calendarios, activo, onElegir, onCambio, onCer
       <p className="ayuda">Cada calendario es independiente, con sus propios turnos, días y patrones.</p>
       <div className="lista">
         {calendarios.map((c) => (
-          <div key={c.id} className={'fila fila-fija' + (c.id === activo ? ' activa' : '')}>
+          <div key={c.id} className={'fila fila-fija fila-calendario' + (c.id === activo ? ' activa' : '')}>
             <button className="fila-texto fila-boton" onClick={async () => { await onElegir(c.id as number); onCerrar() }}>
               <span>{c.id === activo ? '✓ ' : ''}{c.nombre}</span>
             </button>
-            <button className="boton chico" onClick={async () => {
-              const n = pedirNombre('Nuevo nombre del calendario', c.nombre)
-              if (n) { await renombrarCalendario(c.id as number, n); await onCambio() }
-            }}>Renombrar</button>
-            <button className="boton chico" onClick={async () => {
-              const n = pedirNombre('Nombre de la copia', `${c.nombre} (copia)`)
-              if (n) { await duplicarCalendario(c.id as number, n); await onCambio() }
-            }}>Duplicar</button>
-            {calendarios.length > 1 && (
-              <button className="boton chico peligro" aria-label={`Borrar ${c.nombre}`} onClick={async () => {
-                if (!confirm(`¿Borrar el calendario «${c.nombre}» con todos sus días, turnos y fotos? Antes se hace una copia de seguridad interna.`)) return
-                await borrarCalendario(c.id as number)
-                await onCambio()
-              }}>✕</button>
-            )}
+            <div className="botones-calendario">
+              <button className="boton chico" onClick={async () => {
+                const n = pedirNombre('Nuevo nombre del calendario', c.nombre)
+                if (n) { await renombrarCalendario(c.id as number, n); await onCambio() }
+              }}>Renombrar</button>
+              <button className="boton chico" onClick={async () => {
+                const n = pedirNombre('Nombre de la copia', `${c.nombre} (copia)`)
+                if (n) { await duplicarCalendario(c.id as number, n); await onCambio() }
+              }}>Duplicar</button>
+              {calendarios.length > 1 && (
+                <button className="boton chico peligro" onClick={async () => {
+                  if (!confirm(`¿Borrar el calendario «${c.nombre}» con todos sus días, turnos y fotos? Antes se hace una copia de seguridad interna.`)) return
+                  await borrarCalendario(c.id as number)
+                  await onCambio()
+                }}>Borrar</button>
+              )}
+            </div>
           </div>
         ))}
       </div>

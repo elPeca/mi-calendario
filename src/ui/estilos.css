@@ -250,3 +250,10 @@ html[data-finde="1"] .celda.finde:not([style]):not(.dos) .num { color: var(--ace
 .miniaturas { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 2px; }
 .miniatura { padding: 0; border-radius: 10px; overflow: hidden; width: 72px; height: 72px; background: var(--superficie-2); }
 .miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.num-fila { display: inline-flex; align-items: center; gap: 3px; }
+.icono-camara { width: 12px; height: 12px; opacity: 0.85; flex: none; }
+.fila-calendario { flex-direction: column; align-items: stretch; gap: 10px; }
+.fila-calendario .fila-boton { width: 100%; font-size: 17px; font-weight: 600; word-break: break-word; }
+.botones-calendario { display: flex; gap: 8px; }
+.botones-calendario .boton { flex: 1; }
