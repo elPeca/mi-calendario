@@ -242,3 +242,5 @@ html[data-finde="1"] .celda.finde:not([style]):not(.dos) .num { color: var(--ace
 .resultado-texto { display: block; margin-top: 2px; white-space: pre-line; word-break: break-word; }
 .resultado mark { background: var(--acento); color: #fff; border-radius: 3px; padding: 0 2px; }
 .punto-resultado { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.atajos { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }

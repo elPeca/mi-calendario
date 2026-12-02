@@ -121,9 +121,11 @@ interface Props {
   onCambio: (a: AjustesVisuales) => void
   onCerrar: () => void
   onRestablecer: () => void
+  /** Abre una de las pantallas que antes estaban en la barra principal */
+  onAbrir: (hoja: 'patrones' | 'shifter' | 'copia') => void
 }
 
-export function Ajustes({ valor: a, onCambio, onCerrar, onRestablecer }: Props) {
+export function Ajustes({ valor: a, onCambio, onCerrar, onRestablecer, onAbrir }: Props) {
   const c = <K extends keyof AjustesVisuales>(k: K, v: AjustesVisuales[K]) => onCambio({ ...a, [k]: v })
   return (
     <div className="velo" onClick={onCerrar}>
@@ -135,6 +137,11 @@ export function Ajustes({ valor: a, onCambio, onCerrar, onRestablecer }: Props) 
         </div>
         <div className="hoja-cuerpo">
           <h3>General</h3>
+          <div className="atajos">
+            <button className="fila" onClick={() => onAbrir('patrones')}><span className="fila-texto"><span>Patrones</span></span><span className="suave">›</span></button>
+            <button className="fila" onClick={() => onAbrir('shifter')}><span className="fila-texto"><span>Shifter</span></span><span className="suave">›</span></button>
+            <button className="fila" onClick={() => onAbrir('copia')}><span className="fila-texto"><span>Copia de seguridad</span></span><span className="suave">›</span></button>
+          </div>
           <Bloque titulo="Primer día de la semana">
             <Segmentado etiqueta="Primer día de la semana" valor={a.primerDia} onCambio={(v) => c('primerDia', v)} opciones={[
               { v: 0, t: 'Auto' }, { v: 7, t: 'DOM' }, { v: 1, t: 'LUN' }, { v: 2, t: 'MAR' }, { v: 3, t: 'MIÉ' }, { v: 4, t: 'JUE' }, { v: 5, t: 'VIE' }, { v: 6, t: 'SÁB' },

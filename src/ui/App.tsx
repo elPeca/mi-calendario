@@ -260,10 +260,7 @@ export function App() {
       <nav className="barra">
         <button className="etiqueta" onClick={() => setHoja('calendarios')}>{nombreCalendario} ▾</button>
         <button className="etiqueta" onClick={() => setHoja('turnos')}>Turnos</button>
-        <button className="etiqueta" onClick={() => setHoja('patrones')}>Patrones</button>
         <button className="etiqueta" onClick={() => setHoja('buscar')}>Buscar</button>
-        <button className="etiqueta" onClick={() => setHoja('shifter')}>Shifter</button>
-        <button className="etiqueta" onClick={() => setHoja('copia')}>Copia</button>
         <button className={'etiqueta' + (modoVarios ? ' activa' : '')} onClick={alternarModoVarios} aria-pressed={modoVarios}>Varios</button>
         {hayDeshacer && <button className="etiqueta" onClick={() => void deshacer()}>↶ Deshacer</button>}
       </nav>
@@ -308,7 +305,7 @@ export function App() {
           onCerrar={() => setHoja(null)}
         />
       )}
-      {hoja === 'ajustes' && <Ajustes valor={ajustes} onCambio={setAjustes} onCerrar={() => setHoja(null)} onRestablecer={() => setAjustes(POR_DEFECTO)} />}
+      {hoja === 'ajustes' && <Ajustes valor={ajustes} onCambio={setAjustes} onCerrar={() => setHoja(null)} onRestablecer={() => setAjustes(POR_DEFECTO)} onAbrir={setHoja} />}
       {hoja === 'turnos' && (
         <HojaTurnos calendarioId={calendarioId} turnos={turnos} onCambio={() => recargar(calendarioId)} onCerrar={() => setHoja(null)} />
       )}
