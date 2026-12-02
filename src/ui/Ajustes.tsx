@@ -139,7 +139,7 @@ export function Ajustes({ valor: a, onCambio, onCerrar, onRestablecer, onAbrir }
           <h3>General</h3>
           <div className="atajos">
             <button className="fila" onClick={() => onAbrir('patrones')}><span className="fila-texto"><span>Patrones</span></span><span className="suave">›</span></button>
-            <button className="fila" onClick={() => onAbrir('exportar')}><span className="fila-texto"><span>Exportar (PDF / CSV / Shifter)</span></span><span className="suave">›</span></button>
+            <button className="fila" onClick={() => onAbrir('exportar')}><span className="fila-texto"><span>Importar y exportar</span></span><span className="suave">›</span></button>
             <button className="fila" onClick={() => onAbrir('copia')}><span className="fila-texto"><span>Copia de seguridad</span></span><span className="suave">›</span></button>
           </div>
           <Bloque titulo="Primer día de la semana">

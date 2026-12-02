@@ -63,7 +63,8 @@ export function HojaExportar({ y, m, nombreCalendario, dias, turnoPorId, primerD
   )
 
   return (
-    <Hoja titulo="Exportar" onCerrar={onCerrar}>
+    <Hoja titulo="Importar y exportar" onCerrar={onCerrar}>
+      <h3>Exportar</h3>
       <div className="segmentado" role="group" aria-label="Periodo">
         <button className={periodo === 'mes' ? 'marcada' : ''} aria-pressed={periodo === 'mes'} onClick={() => setPeriodo('mes')}>{NOMBRES_MES[m - 1]} {y}</button>
         <button className={periodo === 'anio' ? 'marcada' : ''} aria-pressed={periodo === 'anio'} onClick={() => setPeriodo('anio')}>Año {y}</button>
@@ -85,7 +86,7 @@ export function HojaExportar({ y, m, nombreCalendario, dias, turnoPorId, primerD
       {error && <p className="error" role="alert">{error}</p>}
       <p className="ayuda">Se exporta el calendario «{nombreCalendario}». Las horas solo cuentan en turnos con horario.</p>
 
-      <h3 style={{ marginTop: 20 }}>Shifter</h3>
+      <h3 style={{ marginTop: 20 }}>Importar y exportar con Shifter</h3>
       <button className="fila" onClick={onShifter}>
         <span className="fila-texto"><span>Shifter</span><span className="suave">Importar o exportar un archivo .Shifter</span></span>
         <span className="suave">›</span>
