@@ -1,3 +1,4 @@
+import { Miniaturas } from './Miniaturas'
 import type { Dia, Festivo, Nota, Turno } from '../domain/types'
 
 interface Props {
@@ -52,11 +53,13 @@ export function PanelDia(p: Props) {
             </div>
           ))}
           {(dia?.notas ?? []).map((n) => (
-            <button key={n.id} className="nota" onClick={() => p.onNota(n)}>
-              <span className="nota-icono">{n.icono ?? '•'}</span>
-              <span className="nota-linea">{n.texto || 'Nota con foto'}</span>
-              {n.fotos.length > 0 && <span className="suave">📷 {n.fotos.length}</span>}
-            </button>
+            <div key={n.id} className="nota-con-fotos">
+              <button className="nota" onClick={() => p.onNota(n)}>
+                <span className="nota-icono">{n.icono ?? '•'}</span>
+                <span className="nota-linea">{n.texto || 'Foto'}</span>
+              </button>
+              <Miniaturas ids={n.fotos} />
+            </div>
           ))}
           <div className="herramientas">
             <button className="boton chico" onClick={() => p.onNota(null)}>+ Nota</button>
