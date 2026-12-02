@@ -79,14 +79,16 @@ export function HojaExportar({ y, m, nombreCalendario, dias, turnoPorId, primerD
         <span className="fila-texto"><span>CSV (Excel)</span><span className="suave">Un renglón por día: fecha, turnos, horas y notas</span></span>
         <span className="suave">›</span>
       </button>
-      <button className="fila" style={{ marginTop: 8 }} onClick={() => void ics()}>
-        <span className="fila-texto"><span>Google Calendar / Apple (.ics)</span><span className="suave">Cada turno y cada nota como evento de día completo</span></span>
-        <span className="suave">›</span>
-      </button>
-      <label className="fila" style={{ marginTop: 8 }}>
-        <input type="checkbox" checked={soloColor} onChange={(e) => setSoloColor(e.target.checked)} style={{ width: 22, height: 22, padding: 0, flex: 'none' }} />
-        <span className="fila-texto"><span>Incluir también los días que solo llevan color</span><span className="suave">Turnos sin abreviatura. Normalmente no hace falta</span></span>
-      </label>
+      <div className="fila" style={{ marginTop: 8, flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
+        <button style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', background: 'none', color: 'inherit', padding: 0 }} onClick={() => void ics()}>
+          <span className="fila-texto"><span>Google Calendar / Apple (.ics)</span><span className="suave">Cada turno y cada nota como evento de día completo</span></span>
+          <span className="suave">›</span>
+        </button>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10, borderTop: '1px solid var(--borde)', paddingTop: 10 }}>
+          <input type="checkbox" checked={soloColor} onChange={(e) => setSoloColor(e.target.checked)} style={{ width: 22, height: 22, padding: 0, flex: 'none' }} />
+          <span className="fila-texto"><span>Incluir los días que solo llevan color</span><span className="suave">Solo para el archivo .ics. Son turnos sin abreviatura; normalmente no hace falta</span></span>
+        </label>
+      </div>
       {mensaje && <p className="ayuda" role="status">{mensaje}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <p className="ayuda">Se exporta el calendario «{nombreCalendario}». Las horas solo cuentan en turnos con horario.</p>
