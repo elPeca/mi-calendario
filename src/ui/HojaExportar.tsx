@@ -38,6 +38,7 @@ async function entregar(archivo: File): Promise<string> {
 
 export function HojaExportar({ y, m, nombreCalendario, dias, turnoPorId, primerDia, onShifter, onCerrar }: Props) {
   const [periodo, setPeriodo] = useState<'mes' | 'anio'>('mes')
+  const [soloColor, setSoloColor] = useState(false)
   const [mensaje, setMensaje] = useState('')
   const [error, setError] = useState('')
   const prefijo = periodo === 'mes' ? `${y}-${String(m).padStart(2, '0')}` : String(y)
@@ -59,7 +60,7 @@ export function HojaExportar({ y, m, nombreCalendario, dias, turnoPorId, primerD
   )
 
   const ics = () => hacer(() =>
-    new File([crearIcs(nombreCalendario, dias, turnoPorId, prefijo)], `MiCalendario-${prefijo}.ics`, { type: 'text/calendar' }),
+    new File([crearIcs(nombreCalendario, dias, turnoPorId, prefijo, new Date(), soloColor)], `MiCalendario-${prefijo}.ics`, { type: 'text/calendar' }),
   )
 
   return (
@@ -82,6 +83,10 @@ export function HojaExportar({ y, m, nombreCalendario, dias, turnoPorId, primerD
         <span className="fila-texto"><span>Google Calendar / Apple (.ics)</span><span className="suave">Cada turno y cada nota como evento de día completo</span></span>
         <span className="suave">›</span>
       </button>
+      <label className="fila" style={{ marginTop: 8 }}>
+        <input type="checkbox" checked={soloColor} onChange={(e) => setSoloColor(e.target.checked)} style={{ width: 22, height: 22, padding: 0, flex: 'none' }} />
+        <span className="fila-texto"><span>Incluir también los días que solo llevan color</span><span className="suave">Turnos sin abreviatura. Normalmente no hace falta</span></span>
+      </label>
       {mensaje && <p className="ayuda" role="status">{mensaje}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <p className="ayuda">Se exporta el calendario «{nombreCalendario}». Las horas solo cuentan en turnos con horario.</p>

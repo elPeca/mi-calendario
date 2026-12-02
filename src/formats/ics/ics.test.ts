@@ -17,6 +17,12 @@ describe('ics', () => {
     expect(ics.match(/BEGIN:VEVENT/g)!.length).toBe(2) // turno + nota de 2026; el de 2027 se excluye
     expect(ics).toContain('DESCRIPTION:Horario: 08:00–15:00')
   })
+  it('turnos sin abreviatura (solo color) no generan evento salvo que se pida', () => {
+    const t2 = new Map<number, Turno>([[1, { id: 1, calendarioId: 1, nombre: 'Evento', abreviatura: '', fondo: '#f00', texto: '#fff' }]])
+    const d = new Map<string, Dia>([['2026-12-09', { calendarioId: 1, fecha: '2026-12-09', turnos: [1], notas: [] }]])
+    expect(crearIcs('x', d, t2, '').includes('BEGIN:VEVENT')).toBe(false)
+    expect(crearIcs('x', d, t2, '', new Date(), true).includes('SUMMARY:Evento')).toBe(true)
+  })
   it('escapa y separa título y resto de la nota', () => {
     expect(ics).toContain('SUMMARY:Cena\\, con\\; amigos')
     expect(ics).toContain('DESCRIPTION:en casa')

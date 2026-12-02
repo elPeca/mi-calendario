@@ -31,9 +31,10 @@ function diaSiguiente(iso: string): string {
 /**
  * Archivo .ics (Google Calendar, Apple Calendar, Outlook…): un evento de día completo por cada
  * turno de cada día, y otro por cada nota. El día es la unidad: el horario del turno, si existe,
- * solo va en la descripción. Solo días cuya fecha empieza por `prefijo` ("" = todos).
+ * solo va en la descripción. Los turnos sin abreviatura (días que solo van coloreados, sin texto)
+ * no se exportan salvo que se pida con `incluirSoloColor`. Solo días cuya fecha empieza por `prefijo` ("" = todos).
  */
-export function crearIcs(nombreCalendario: string, dias: Map<string, Dia>, turnoPorId: Map<number, Turno>, prefijo: string, ahora = new Date()): string {
+export function crearIcs(nombreCalendario: string, dias: Map<string, Dia>, turnoPorId: Map<number, Turno>, prefijo: string, ahora = new Date(), incluirSoloColor = false): string {
   const sello = ahora.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
   const L: string[] = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mi Calendario//ES', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${escapar(nombreCalendario)}`]
   const evento = (uid: string, fecha: string, titulo: string, descripcion?: string) => {
@@ -47,6 +48,7 @@ export function crearIcs(nombreCalendario: string, dias: Map<string, Dia>, turno
     for (const id of d.turnos) {
       const t = turnoPorId.get(id)
       if (!t) continue
+      if (!incluirSoloColor && !t.abreviatura.trim()) continue // turno que en el calendario solo lleva color: no es un evento
       const horario = [t.inicio && t.fin ? `${t.inicio}–${t.fin}` : '', t.inicio2 && t.fin2 ? `${t.inicio2}–${t.fin2}` : ''].filter(Boolean).join(' y ')
       evento(`${d.fecha}-t${id}`, d.fecha, t.nombre || t.abreviatura || 'Turno', horario ? `Horario: ${horario}` : undefined)
     }
