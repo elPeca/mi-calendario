@@ -122,7 +122,7 @@ interface Props {
   onCerrar: () => void
   onRestablecer: () => void
   /** Abre una de las pantallas que antes estaban en la barra principal */
-  onAbrir: (hoja: 'patrones' | 'shifter' | 'copia') => void
+  onAbrir: (hoja: 'patrones' | 'shifter' | 'copia' | 'exportar') => void
 }
 
 export function Ajustes({ valor: a, onCambio, onCerrar, onRestablecer, onAbrir }: Props) {
@@ -140,6 +140,7 @@ export function Ajustes({ valor: a, onCambio, onCerrar, onRestablecer, onAbrir }
           <div className="atajos">
             <button className="fila" onClick={() => onAbrir('patrones')}><span className="fila-texto"><span>Patrones</span></span><span className="suave">›</span></button>
             <button className="fila" onClick={() => onAbrir('shifter')}><span className="fila-texto"><span>Shifter</span></span><span className="suave">›</span></button>
+            <button className="fila" onClick={() => onAbrir('exportar')}><span className="fila-texto"><span>Exportar (PDF / CSV)</span></span><span className="suave">›</span></button>
             <button className="fila" onClick={() => onAbrir('copia')}><span className="fila-texto"><span>Copia de seguridad</span></span><span className="suave">›</span></button>
           </div>
           <Bloque titulo="Primer día de la semana">

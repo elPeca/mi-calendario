@@ -28,11 +28,12 @@ function ContenedorPanel({ abierto, titulo, onCerrar, children }: { abierto: boo
 
 // La pantalla de Shifter lleva sql.js (más de 600 KB): solo se carga cuando se abre.
 import { HojaCopia } from './HojaCopia'
+import { HojaExportar } from './HojaExportar'
 import { HojaEstadisticas } from './HojaEstadisticas'
 const HojaShifter = lazy(() => import('./HojaShifter').then((m) => ({ default: m.HojaShifter })))
 
 type Vista = 'mes' | 'anio'
-type Hoja = 'turnos' | 'patrones' | 'calendarios' | 'ajustes' | 'shifter' | 'buscar' | 'copia' | 'estadisticas' | null
+type Hoja = 'turnos' | 'patrones' | 'calendarios' | 'ajustes' | 'shifter' | 'buscar' | 'copia' | 'estadisticas' | 'exportar' | null
 
 const CLAVE_ACTIVO = 'mi-calendario:calendario-activo'
 
@@ -260,10 +261,10 @@ export function App() {
 
       <nav className="barra">
         <button className="etiqueta" onClick={() => setHoja('calendarios')}>{nombreCalendario} ▾</button>
-        <button className="etiqueta" onClick={() => setHoja('turnos')}>Turnos</button>
         <button className="etiqueta" onClick={() => setHoja('buscar')}>Buscar</button>
-        <button className="etiqueta" onClick={() => setHoja('estadisticas')}>Estadísticas</button>
+        <button className="etiqueta" onClick={() => setHoja('turnos')}>Turnos</button>
         <button className={'etiqueta' + (modoVarios ? ' activa' : '')} onClick={alternarModoVarios} aria-pressed={modoVarios}>Varios</button>
+        <button className="etiqueta" onClick={() => setHoja('estadisticas')}>Estadísticas</button>
         {hayDeshacer && <button className="etiqueta" onClick={() => void deshacer()}>↶ Deshacer</button>}
       </nav>
 
@@ -324,6 +325,7 @@ export function App() {
         <HojaCalendarios calendarios={calendarios} activo={calendarioId} onElegir={elegirCalendario} onCambio={cambioCalendarios} onCerrar={() => setHoja(null)} />
       )}
       {hoja === 'estadisticas' && <HojaEstadisticas y={y} m={m} dias={dias} turnoPorId={turnoPorId} onCerrar={() => setHoja(null)} />}
+      {hoja === 'exportar' && <HojaExportar y={y} m={m} nombreCalendario={nombreCalendario} dias={dias} turnoPorId={turnoPorId} primerDia={ajustes.primerDia || 1} onCerrar={() => setHoja(null)} />}
       {hoja === 'copia' && (
         <HojaCopia
           onRestaurado={async (id, reemplazado) => {
