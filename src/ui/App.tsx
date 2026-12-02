@@ -325,7 +325,7 @@ export function App() {
         <HojaCalendarios calendarios={calendarios} activo={calendarioId} onElegir={elegirCalendario} onCambio={cambioCalendarios} onCerrar={() => setHoja(null)} />
       )}
       {hoja === 'estadisticas' && <HojaEstadisticas y={y} m={m} dias={dias} turnoPorId={turnoPorId} onCerrar={() => setHoja(null)} />}
-      {hoja === 'exportar' && <HojaExportar y={y} m={m} nombreCalendario={nombreCalendario} dias={dias} turnoPorId={turnoPorId} primerDia={ajustes.primerDia || 1} onCerrar={() => setHoja(null)} />}
+      {hoja === 'exportar' && <HojaExportar y={y} m={m} nombreCalendario={nombreCalendario} dias={dias} turnoPorId={turnoPorId} primerDia={ajustes.primerDia || 1} onShifter={() => setHoja('shifter')} onCerrar={() => setHoja(null)} />}
       {hoja === 'copia' && (
         <HojaCopia
           onRestaurado={async (id, reemplazado) => {

@@ -245,19 +245,3 @@ html[data-finde="1"] .celda.finde:not([style]):not(.dos) .num { color: var(--ace
 
 .atajos { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 
-/* ---- Impresión / PDF ---- */
-#impresion { display: none; }
-@media print {
-  body.imprimiendo #root { display: none !important; }
-  body.imprimiendo #impresion { display: block; background: #fff; color: #000; }
-  .pagina-impresa { page-break-after: always; font-family: system-ui, sans-serif; }
-  .pagina-impresa h1 { font-size: 20px; margin: 0 0 8px; text-transform: capitalize; }
-  .pagina-impresa h1 small { font-weight: 400; font-size: 12px; color: #555; }
-  .pagina-impresa table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .pagina-impresa th { font-size: 11px; padding: 4px; border: 1px solid #999; }
-  .pagina-impresa td { height: 90px; vertical-align: top; border: 1px solid #999; padding: 3px; font-size: 10px; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .pagina-impresa td.fuera { color: #bbb; background: #fff; }
-  .pagina-impresa td b { font-size: 12px; }
-  .imp-turno { font-weight: 700; }
-  .imp-nota { font-size: 8px; line-height: 1.15; word-break: break-word; }
-}
