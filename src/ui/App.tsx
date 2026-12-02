@@ -27,10 +27,11 @@ function ContenedorPanel({ abierto, titulo, onCerrar, children }: { abierto: boo
 }
 
 // La pantalla de Shifter lleva sql.js (más de 600 KB): solo se carga cuando se abre.
+import { HojaCopia } from './HojaCopia'
 const HojaShifter = lazy(() => import('./HojaShifter').then((m) => ({ default: m.HojaShifter })))
 
 type Vista = 'mes' | 'anio'
-type Hoja = 'turnos' | 'patrones' | 'calendarios' | 'ajustes' | 'shifter' | 'buscar' | null
+type Hoja = 'turnos' | 'patrones' | 'calendarios' | 'ajustes' | 'shifter' | 'buscar' | 'copia' | null
 
 const CLAVE_ACTIVO = 'mi-calendario:calendario-activo'
 
@@ -262,6 +263,7 @@ export function App() {
         <button className="etiqueta" onClick={() => setHoja('patrones')}>Patrones</button>
         <button className="etiqueta" onClick={() => setHoja('buscar')}>Buscar</button>
         <button className="etiqueta" onClick={() => setHoja('shifter')}>Shifter</button>
+        <button className="etiqueta" onClick={() => setHoja('copia')}>Copia</button>
         <button className={'etiqueta' + (modoVarios ? ' activa' : '')} onClick={alternarModoVarios} aria-pressed={modoVarios}>Varios</button>
         {hayDeshacer && <button className="etiqueta" onClick={() => void deshacer()}>↶ Deshacer</button>}
       </nav>
@@ -321,6 +323,15 @@ export function App() {
       )}
       {hoja === 'calendarios' && (
         <HojaCalendarios calendarios={calendarios} activo={calendarioId} onElegir={elegirCalendario} onCambio={cambioCalendarios} onCerrar={() => setHoja(null)} />
+      )}
+      {hoja === 'copia' && (
+        <HojaCopia
+          onRestaurado={async (id, reemplazado) => {
+            if (reemplazado) { location.reload(); return } // recarga también los ajustes restaurados
+            await importacionTerminada(id, null)
+          }}
+          onCerrar={() => setHoja(null)}
+        />
       )}
       {hoja === 'shifter' && (
         <Suspense fallback={<div className="velo"><div className="hoja"><p className="ayuda">Cargando…</p></div></div>}>
