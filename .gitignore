@@ -1,0 +1,13 @@
+# Datos personales: nunca a Git
+samples/
+exportados-de-prueba/
+*.Shifter
+*.ics
+*.micalendario-backup*
+
+node_modules/
+dist/
+dev-dist/
+coverage/
+.env*
+.claude/settings.local.json
