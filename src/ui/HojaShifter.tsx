@@ -6,6 +6,7 @@ import { ArchivoNoValido, leerShifter, type ArchivoShifter } from '../formats/sh
 import { cargarSql } from '../formats/shifter/sqlNavegador'
 import type { ModoConflicto, Plan } from '../features/importacion/plan'
 import { calcularPlan, importarShifter } from '../storage/importarShifter'
+import { obtenerFoto } from '../storage/repositorio'
 import { Hoja } from './Hoja'
 
 interface Props {
@@ -210,7 +211,15 @@ function Exportar({ nombreCalendario, turnos, dias, onCerrar, onAtras }: Props &
     setError('')
     try {
       const SQL = await cargarSql()
-      const r = exportarShifter(SQL, { nombreCalendario, turnos, dias: [...dias.values()], desde, hasta })
+      const fotos = new Map<number, Uint8Array>()
+      for (const d of dias.values()) {
+        if (d.fecha < desde || d.fecha > hasta) continue
+        for (const n of d.notas) for (const id of n.fotos) {
+          const blob = await obtenerFoto(id)
+          if (blob) fotos.set(id, new Uint8Array(await blob.arrayBuffer()))
+        }
+      }
+      const r = exportarShifter(SQL, { nombreCalendario, turnos, dias: [...dias.values()], desde, hasta, fotos })
       const url = URL.createObjectURL(new Blob([r.bytes as BlobPart], { type: 'application/octet-stream' }))
       const limpio = nombreCalendario.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'calendario'
       setResultado({ r, url, nombre: `${limpio}.Shifter` })

@@ -50,6 +50,24 @@ describe.runIf(process.env.GENERAR_PRUEBA === '1' && existsSync(ORIGEN))('genera
     })
     writeFileSync(join(SALIDA, 'PRUEBA 3 - creado en Mi Calendario.Shifter'), propios.bytes)
 
+    // 4) Fotos: se reutilizan las 2 fotos del archivo de muestra de fotos (JPEG tal cual) en días creados desde cero
+    const ORIGEN_FOTOS = join(process.cwd(), 'samples', 'calendario prueba fotos.Shifter')
+    if (existsSync(ORIGEN_FOTOS)) {
+      const conFotos = previsualizar(leerShifter(SQL, new Uint8Array(readFileSync(ORIGEN_FOTOS))), '1990-01-01', '2100-12-31').dias.filter((d) => d.nota?.foto)
+      const bytes = await Promise.all(conFotos.map(async (d) => new Uint8Array(await d.nota!.foto!.arrayBuffer())))
+      const conFoto = exportarShifter(SQL, {
+        nombreCalendario: 'PRUEBA 4 fotos', turnos: [nuevo],
+        dias: [
+          { calendarioId: 1, fecha: '2027-03-10', turnos: [900], notas: [{ id: 'f1', texto: 'Foto con nota', fotos: [1] }] },
+          { calendarioId: 1, fecha: '2027-03-11', turnos: [], notas: [{ id: 'f2', texto: '', fotos: [2] }] },
+        ],
+        desde: '2027-03-01', hasta: '2027-03-31',
+        fotos: new Map(bytes.map((b, i) => [i + 1, b])),
+      })
+      writeFileSync(join(SALIDA, 'PRUEBA 4 - con fotos.Shifter'), conFoto.bytes)
+      expect(leerShifter(SQL, conFoto.bytes).dias.filter((d) => d.foto).length).toBe(2)
+    }
+
     // Comprobación: se vuelven a leer con nuestro propio lector
     const a = leerShifter(SQL, dic.bytes)
     expect(a.dias.map((d) => d.fecha)).toEqual([20261101, 20261102, 20261103, 20261104, 20261105, 20261107, 20261114, 20261131])

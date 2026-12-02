@@ -3,6 +3,7 @@ import type { VistaPrevia } from '../formats/shifter/convertir'
 import { nuevoId } from '../features/dias/operaciones'
 import { construirDia, planificarImportacion, type ModoConflicto, type Plan } from '../features/importacion/plan'
 import { db } from './db'
+import { reducirImagen } from './imagenes'
 import { cargarCalendario, crearCalendario, crearCopiaInterna } from './repositorio'
 
 export interface Destino {
@@ -33,6 +34,8 @@ export async function importarShifter(vista: VistaPrevia, destino: Destino, modo
   const datos = await cargarCalendario(calendarioId)
   const plan = planificarImportacion(vista, datos, modo)
   if (plan.destructivo) await crearCopiaInterna('Antes de importar desde Shifter')
+  // Las fotos de Shifter pesan 1-2 MB: se reducen ANTES de abrir la transacción (no se puede esperar a nada ajeno a la base de datos dentro de ella)
+  for (const pd of plan.dias) if (pd.dia.nota?.foto && !pd.notaYaExiste) pd.dia.nota = { ...pd.dia.nota, foto: await reducirImagen(pd.dia.nota.foto) }
 
   await db.transaction('rw', [db.turnos, db.dias, db.patrones, db.fotos, db.festivos], async () => {
     // Turnos nuevos → ids reales

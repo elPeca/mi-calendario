@@ -48,6 +48,8 @@ export interface DatosExportacion {
   /** Intervalo inclusivo «AAAA-MM-DD» */
   desde: string
   hasta: string
+  /** Bytes (JPEG) de las fotos, por su número de foto. Shifter admite UNA foto por día. */
+  fotos?: Map<number, Uint8Array>
 }
 
 export interface ResultadoExportacion {
@@ -109,30 +111,34 @@ export function exportarShifter(SQL: SqlJsStatic, datos: DatosExportacion): Resu
     // Días del intervalo (inclusivo)
     const dias = datos.dias.filter((d) => d.fecha >= datos.desde && d.fecha <= datos.hasta).sort((a, b) => (a.fecha < b.fecha ? -1 : 1))
     const insDia = db.prepare(`INSERT INTO dias (${COLUMNAS_DIA.join(',')}) VALUES (${COLUMNAS_DIA.map(() => '?').join(',')})`)
-    let conVariasNotas = 0, conFotos = 0, sinTurnoEnLista = 0
+    let conVariasNotas = 0, fotosExportadas = 0, diasConVariasFotos = 0, sinTurnoEnLista = 0
     for (const d of dias) {
       const [t1, t2] = d.turnos.map((id) => idShifter.get(id)).filter((x): x is number => x !== undefined)
       if (d.turnos.length > 0 && t1 === undefined) sinTurnoEnLista++
       if (d.notas.length > 1) conVariasNotas++
-      if (d.notas.some((n) => n.fotos.length > 0)) conFotos++
+      const idsFoto = d.notas.flatMap((n) => n.fotos).filter((id) => datos.fotos?.has(id))
+      if (idsFoto.length > 1) diasConVariasFotos++
+      const bytesFoto = idsFoto.length ? datos.fotos!.get(idsFoto[0]) ?? null : null
+      if (bytesFoto) fotosExportadas++
       const fila: Record<string, V> = {
         ...DIA_POR_DEFECTO,
         ...Object.fromEntries(COLUMNAS_DIA.map((c) => [c, crudo(d.origen, c)]).filter(([, v]) => v !== undefined)),
         fecha: isoAShifter(d.fecha), turno1: t1 ?? 0, turno2: t2 ?? 0,
         // Shifter tiene una sola nota por día: varias notas se unen, una por línea
         notas: d.notas.map((n) => n.texto).filter((x) => x !== '').join('\n'),
-        foto: null,
+        foto: bytesFoto,
       }
       insDia.run(COLUMNAS_DIA.map((c) => fila[c] ?? null))
     }
     insDia.free()
 
     if (conVariasNotas) avisos.push(`${conVariasNotas} ${conVariasNotas === 1 ? 'día tiene' : 'días tienen'} varias notas: Shifter solo admite una por día, así que se han unido en un solo texto, una por línea.`)
-    if (conFotos) avisos.push(`Las fotos de ${conFotos} ${conFotos === 1 ? 'día' : 'días'} no se exportan: aún no está verificado cómo guarda Shifter las fotos.`)
+    if (diasConVariasFotos) avisos.push(`${diasConVariasFotos} ${diasConVariasFotos === 1 ? 'día tiene' : 'días tienen'} varias fotos: Shifter solo admite una por día, así que se exporta la primera.`)
     if (sinTurnoEnLista) avisos.push(`${sinTurnoEnLista} días tenían un turno que ya no existe y se han exportado sin él.`)
     avisos.push('Los festivos y los patrones no se exportan todavía: su formato en Shifter no está verificado con un archivo real.')
     avisos.push('Los iconos de las notas de Mi Calendario no tienen equivalente en Shifter y no se exportan.')
 
+    if (fotosExportadas) avisos.push(`${fotosExportadas} ${fotosExportadas === 1 ? 'foto exportada' : 'fotos exportadas'} como JPEG, igual que las guarda Shifter (pendiente de comprobar en Shifter PRO).`)
     return { bytes: db.export(), diasExportados: dias.length, turnosExportados: datos.turnos.length, avisos }
   } finally {
     db.close()

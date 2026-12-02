@@ -36,7 +36,7 @@ input, textarea { font: inherit; color: var(--texto); background: var(--superfic
 
 .app {
   display: flex; flex-direction: column; height: 100dvh; max-width: 560px; margin: 0 auto;
-  padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) 6px env(safe-area-inset-bottom);
 }
 .cabecera { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 4px; }
 .titulo { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
@@ -68,7 +68,7 @@ input, textarea { font: inherit; color: var(--texto); background: var(--superfic
 .pintar-segundo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto-suave); }
 .mes-vista { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 330px; }
 .principal > .panel { flex: none; }
-.semana-cabecera, .cuadricula { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.semana-cabecera, .cuadricula { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .semana-cabecera { padding: 4px 0 6px; text-align: center; font-size: 12px; font-weight: 600; color: var(--texto-suave); }
 .semana-cabecera .finde { color: var(--acento); }
 .cuadricula { flex: 1; min-height: 0; grid-template-rows: repeat(6, 1fr); }
