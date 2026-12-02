@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Dia, Turno } from '../domain/types'
 import { crearCsv } from '../formats/csv/csv'
+import { crearIcs } from '../formats/ics/ics'
 import { crearPdf } from '../formats/pdf/calendarioPdf'
 import { NOMBRES_MES } from '../features/calendar/grid'
 import { Hoja } from './Hoja'
@@ -57,6 +58,10 @@ export function HojaExportar({ y, m, nombreCalendario, dias, turnoPorId, primerD
     new File(['﻿' + crearCsv(dias, turnoPorId, prefijo)], `MiCalendario-${prefijo}.csv`, { type: 'text/csv' }), // BOM: Excel abre bien las tildes
   )
 
+  const ics = () => hacer(() =>
+    new File([crearIcs(nombreCalendario, dias, turnoPorId, prefijo)], `MiCalendario-${prefijo}.ics`, { type: 'text/calendar' }),
+  )
+
   return (
     <Hoja titulo="Exportar" onCerrar={onCerrar}>
       <div className="segmentado" role="group" aria-label="Periodo">
@@ -70,6 +75,10 @@ export function HojaExportar({ y, m, nombreCalendario, dias, turnoPorId, primerD
       </button>
       <button className="fila" style={{ marginTop: 8 }} onClick={() => void csv()}>
         <span className="fila-texto"><span>CSV (Excel)</span><span className="suave">Un renglón por día: fecha, turnos, horas y notas</span></span>
+        <span className="suave">›</span>
+      </button>
+      <button className="fila" style={{ marginTop: 8 }} onClick={() => void ics()}>
+        <span className="fila-texto"><span>Google Calendar / Apple (.ics)</span><span className="suave">Cada turno y cada nota como evento de día completo</span></span>
         <span className="suave">›</span>
       </button>
       {mensaje && <p className="ayuda" role="status">{mensaje}</p>}
