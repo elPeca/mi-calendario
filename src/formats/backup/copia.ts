@@ -97,3 +97,26 @@ export function prepararAnadido(c: DatosCopia, bases: Bases): DatosCopia {
     fotos: c.fotos.map((f) => ({ ...f, id: fot.get(f.id)!, calendarioId: nCal(f.calendarioId) })),
   }
 }
+
+// ---------- Compresión (el archivo pesa mucho menos; si el móvil no puede comprimir, va en texto) ----------
+
+async function pasarPor(bytes: Uint8Array, flujo: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+  const salida = new Blob([bytes as BlobPart]).stream().pipeThrough(flujo)
+  return new Uint8Array(await new Response(salida).arrayBuffer())
+}
+
+/** Convierte la copia en los bytes del archivo: JSON comprimido con gzip (o JSON a secas si no hay compresión). */
+export async function empaquetarCopia(c: ArchivoCopia): Promise<Uint8Array> {
+  const texto = new TextEncoder().encode(JSON.stringify(c))
+  if (typeof CompressionStream === 'undefined') return texto
+  return pasarPor(texto, new CompressionStream('gzip'))
+}
+
+/** Lee los bytes de un archivo de copia, comprimido o no, y devuelve el texto JSON. */
+export async function desempaquetarCopia(bytes: Uint8Array): Promise<string> {
+  const comprimido = bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b
+  if (!comprimido) return new TextDecoder().decode(bytes)
+  if (typeof DecompressionStream === 'undefined') throw new CopiaNoValida('Este navegador no puede abrir copias comprimidas. Actualiza el sistema o usa otro navegador.')
+  try { return new TextDecoder().decode(await pasarPor(bytes, new DecompressionStream('gzip'))) }
+  catch { throw new CopiaNoValida('La copia está dañada.') }
+}

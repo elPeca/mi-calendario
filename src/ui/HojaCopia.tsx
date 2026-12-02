@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CopiaNoValida, leerArchivoCopia, nombreArchivoCopia, resumirCopia, type ArchivoCopia } from '../formats/backup/copia'
+import { CopiaNoValida, desempaquetarCopia, empaquetarCopia, leerArchivoCopia, nombreArchivoCopia, resumirCopia, type ArchivoCopia } from '../formats/backup/copia'
 import { crearCopiaCompleta, restaurarCopia, type ModoRestaurar } from '../storage/copiaSeguridad'
 import { Hoja } from './Hoja'
 
@@ -30,7 +30,7 @@ export function HojaCopia({ onRestaurado, onCerrar }: Props) {
       const datos = await crearCopiaCompleta()
       const nombre = nombreArchivoCopia()
       // Tipo genérico: así el móvil lo trata como un archivo cualquiera y deja guardarlo en Drive, OneDrive, Archivos…
-      const archivo = new File([JSON.stringify(datos)], nombre, { type: 'application/octet-stream' })
+      const archivo = new File([await empaquetarCopia(datos) as BlobPart], nombre, { type: 'application/octet-stream' })
       if (navigator.canShare?.({ files: [archivo] })) {
         try {
           await navigator.share({ files: [archivo], title: 'Copia de Mi Calendario' })
@@ -54,7 +54,7 @@ export function HojaCopia({ onRestaurado, onCerrar }: Props) {
     if (!f) return
     setError(''); setMensaje('')
     try {
-      setCopia({ nombre: f.name, datos: leerArchivoCopia(await f.text()) })
+      setCopia({ nombre: f.name, datos: leerArchivoCopia(await desempaquetarCopia(new Uint8Array(await f.arrayBuffer()))) })
     } catch (e) {
       setCopia(null)
       setError(e instanceof CopiaNoValida ? e.message : 'No se pudo leer el archivo.')
