@@ -27,6 +27,7 @@ function ContenedorPanel({ abierto, titulo, onCerrar, children }: { abierto: boo
 }
 
 // La pantalla de Shifter lleva sql.js (más de 600 KB): solo se carga cuando se abre.
+import { diasCercanos, guardarInstantanea, leerInstantanea } from './arranque'
 import { HojaCopia } from './HojaCopia'
 import { HojaExportar } from './HojaExportar'
 import { HojaEstadisticas } from './HojaEstadisticas'
@@ -43,12 +44,16 @@ function hoy() {
 }
 
 export function App() {
-  const [calendarios, setCalendarios] = useState<Calendario[]>([])
-  const [calendarioId, setCalendarioId] = useState<number | null>(null)
-  const [turnos, setTurnos] = useState<Turno[]>([])
+  // Lo último que se vio, para pintar el calendario al instante mientras carga la base de datos
+  const [previa] = useState(leerInstantanea)
+  const [listo, setListo] = useState(false)
+  const [falloCarga, setFalloCarga] = useState(false)
+  const [calendarios, setCalendarios] = useState<Calendario[]>(previa?.calendarios ?? [])
+  const [calendarioId, setCalendarioId] = useState<number | null>(previa?.calendarioId ?? null)
+  const [turnos, setTurnos] = useState<Turno[]>(previa?.turnos ?? [])
   const [patrones, setPatrones] = useState<Patron[]>([])
-  const [festivos, setFestivos] = useState<Festivo[]>([])
-  const [dias, setDias] = useState<Map<string, Dia>>(new Map())
+  const [festivos, setFestivos] = useState<Festivo[]>(previa?.festivos ?? [])
+  const [dias, setDias] = useState<Map<string, Dia>>(() => new Map((previa?.dias ?? []).map((d) => [d.fecha, d])))
   const [vista, setVista] = useState<Vista>('mes')
   const [{ y, m }, setMes] = useState(() => ({ y: hoy().y, m: hoy().m }))
   const [seleccion, setSeleccion] = useState<string[]>([])
@@ -103,9 +108,15 @@ export function App() {
       await iniciarDatos()
       const id = await recargarCalendarios()
       if (vivo) await recargar(id)
-    })()
+      if (vivo) setListo(true)
+    })().catch((e) => { console.error(e); if (vivo) setFalloCarga(true) })
     return () => { vivo = false }
   }, [recargar, recargarCalendarios])
+
+  useEffect(() => {
+    if (!listo || calendarioId === null) return
+    guardarInstantanea({ calendarios, calendarioId, turnos, dias: diasCercanos(dias.values()), festivos })
+  }, [listo, calendarios, calendarioId, turnos, dias, festivos])
 
   const turnoPorId = useMemo(() => new Map(turnos.map((t) => [t.id as number, t])), [turnos])
   const fechas = useMemo(() => [...seleccion].sort(), [seleccion])
@@ -237,10 +248,12 @@ export function App() {
   const mover = (delta: number) => setMes((a) => mesMas(a.y, a.m, delta))
   const nombreCalendario = calendarios.find((c) => c.id === calendarioId)?.nombre ?? ''
 
-  if (calendarioId === null) return <div className="cargando">Cargando…</div>
+  if (calendarioId === null) return <div className="cargando">{falloCarga ? 'No se pudieron leer los datos. Cierra la app del todo y vuelve a abrirla.' : 'Cargando…'}</div>
 
   return (
-    <div className="app">
+    // Mientras se muestra la «foto» de arranque no se puede tocar nada: así nunca se guarda sobre datos incompletos
+    <div className="app" inert={!listo} aria-busy={!listo}>
+      {falloCarga && <p className="error" role="alert">No se pudieron leer los datos. Cierra la app del todo y vuelve a abrirla.</p>}
       <header className="cabecera">
         <div className="titulo">
           {vista === 'mes' ? (

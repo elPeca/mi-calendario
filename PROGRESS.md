@@ -14,6 +14,9 @@ _Última actualización: 2 de diciembre de 2026 (cierre de la sesión 3)_
 pm-cache`, temporales; NO tocar `samples/` ni `exportados-de-prueba/` sin preguntar; el código está a salvo en GitHub y la app del iPhone no depende del PC). Mostrar la lista con tamaños y pedir confirmación antes de borrar. Si hay fallos que corregir antes, hacerlo primero.
 
 
+**5 dic 2026 — aviso del usuario: la app tarda a veces en aparecer** (aunque la tuviera en segundo plano). Causa probable (no medida en su iPhone): iOS descarga de memoria la app y al volver arranca de cero, con pantalla «Cargando…» mientras abre IndexedDB. Solución: `src/ui/arranque.ts` guarda en localStorage lo último visto (calendario, turnos, festivos y 3 meses) y se pinta al instante, con la pantalla `inert` hasta que llegan los datos reales. Probado en navegador simulando carga lenta. Tests: 90. Pendiente de que el usuario confirme en el iPhone.
+
+
 **Siguiente (preguntar al usuario):** (a) confirmar que funciona sin conexión y que la importación real sale bien en la app instalada; (b) pendientes de Fase 2 (recordatorios/alarmas, horas extra por día, buscador de notas, «próximos acontecimientos», crear patrón desde días pintados, limpiar fotos huérfanas); (c) Fase 4 (ICS/Google Calendar, CSV, PDF, estadísticas, festivos). El usuario dijo que cuando salga la «versión oficial» volverá a importar su calendario de Shifter (los datos de la prueba por Wi-Fi están en el Safari de esa dirección y no se trasladan). Antes de cualquier importación real: copia de seguridad hecha desde Shifter.
 
 **Cambios de la sesión 3 (todos probados por el usuario salvo indicación):**
